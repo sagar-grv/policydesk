@@ -1,0 +1,26 @@
+# Public demo image: Postgres and the app in one container, so the reviewer can
+# click a link and use the agent without running anything.
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    HF_HOME=/app/.cache/huggingface \
+    TOKENIZERS_PARALLELISM=false \
+    HOME=/home/user
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends postgresql postgresql-client libpq5 curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+RUN python -c "from fastembed import TextEmbedding; list(TextEmbedding(model_name='BAAI/bge-small-en-v1.5').embed(['warm up']))"
+
+COPY . .
+RUN useradd -m -u 1000 user || true; mkdir -p /home/user/pgdata; chown -R 1000:1000 /home/user /app
+
+USER 1000
+EXPOSE 7860
+CMD ["bash", "deploy/start-space.sh"]
