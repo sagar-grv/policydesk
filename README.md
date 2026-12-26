@@ -15,6 +15,8 @@ employee sends or hears passes five guardrails first.
 - **No paid services.** Local embeddings, browser speech recognition and speech synthesis, free
   hosting. No API key is needed to run any of it.
 
+![The agent answering a leave balance question from Postgres, with the trace open](docs/screenshot.png)
+
 ## Run it
 
 ```bash
